@@ -1,0 +1,49 @@
+"use strict";
+const WHATSAPP="5519982107955";
+const products={
+ geral:{label:"Material gráfico",finish:["A definir com a GR"]},
+ cartoes:{label:"Cartões de visita",finish:["A definir com a GR","Frente e verso","Laminação / acabamento especial","Sem acabamento especial"]},
+ folhetos:{label:"Folhetos",finish:["A definir com a GR","Sem dobra","Com dobra","Outro acabamento"]},
+ apostilas:{label:"Apostilas",finish:["A definir com a GR","Espiral e capa plástica","Espiral","Outro acabamento"]},
+ banners:{label:"Banners em lona",finish:["A definir com a GR","Ilhós metálicos","Hastes laterais","Outro acabamento"]},
+ outro:{label:"Outro material gráfico",finish:["A definir com a GR","Outro acabamento"]}
+};
+const dialog=document.querySelector("#quote-dialog"),form=document.querySelector("#quote-form"),product=document.querySelector("#product"),acabamento=document.querySelector("#acabamento"),preview=document.querySelector("#message-preview"),title=document.querySelector("#quote-title");
+let previousButton=null;
+function finishOptions(){
+ const p=products[product.value]||products.geral;
+ acabamento.replaceChildren(...p.finish.map((f,i)=>{const o=document.createElement("option");o.value=i===0?"":f;o.textContent=f;return o}));
+ title.textContent=product.value==="geral"?"Fale com a GR":"Orçar "+p.label.toLowerCase();
+}
+function whatsappMessage(){
+ const f=new FormData(form),p=products[product.value]||products.geral;
+ const clean=k=>String(f.get(k)||"").trim();
+ const lines=["Olá! Vim pelo site da Gráfica Ridolfi e gostaria de solicitar um orçamento.","","*Produto:* "+p.label];
+ if(clean("nome"))lines.push("*Nome:* "+clean("nome"));
+ if(clean("quantidade"))lines.push("*Quantidade:* "+clean("quantidade"));
+ if(clean("formato"))lines.push("*Formato/tamanho:* "+clean("formato"));
+ if(clean("acabamento"))lines.push("*Acabamento:* "+clean("acabamento"));
+ if(clean("obs"))lines.push("*Observações:* "+clean("obs"));
+ lines.push("","Podem me orientar sobre valores e prazos? Obrigado!");
+ return lines.join("\n");
+}
+function updatePreview(){preview.textContent=whatsappMessage()}
+function openQuote(key,button){
+ previousButton=button;
+ form.reset();product.value=products[key]?key:"geral";finishOptions();updatePreview();
+ if(!dialog.open)dialog.showModal();product.focus();
+ closeMenu();
+}
+document.querySelectorAll("[data-quote]").forEach(b=>b.addEventListener("click",()=>openQuote(b.dataset.quote,b)));
+document.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
+dialog.addEventListener("close",()=>{previousButton?.focus();previousButton=null});
+dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+form.addEventListener("input",updatePreview);
+product.addEventListener("change",()=>{finishOptions();updatePreview()});
+form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(whatsappMessage());window.open(url,"_blank","noopener,noreferrer");});
+const menu=document.querySelector(".nav-menu"),toggle=document.querySelector(".menu-toggle");
+function closeMenu(){menu.classList.remove("open");toggle.setAttribute("aria-expanded","false")}
+toggle.addEventListener("click",()=>{const open=menu.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open))});
+menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+document.querySelector("#year").textContent=new Date().getFullYear();
