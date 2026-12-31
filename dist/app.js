@@ -1,4 +1,6 @@
 "use strict";
+window.dataLayer=window.dataLayer||[];
+const track=(event,params={})=>window.dataLayer.push({event,...params});
 const WHATSAPP="5519982107955";
 const products={
  geral:{label:"Material gráfico",finish:["A definir com a GR"]},
@@ -34,16 +36,20 @@ function openQuote(key,button){
  if(!dialog.open)dialog.showModal();product.focus();
  closeMenu();
 }
-document.querySelectorAll("[data-quote]").forEach(b=>b.addEventListener("click",()=>openQuote(b.dataset.quote,b)));
+document.querySelectorAll("[data-quote]").forEach(b=>b.addEventListener("click",()=>{track("product_click",{product:b.dataset.quote});openQuote(b.dataset.quote,b)}));
 document.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("close",()=>{previousButton?.focus();previousButton=null});
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
 form.addEventListener("input",updatePreview);
 product.addEventListener("change",()=>{finishOptions();updatePreview()});
-form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(whatsappMessage());window.open(url,"_blank","noopener,noreferrer");});
+form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;track("generate_lead",{product:product.value,origin:"form_orcamento"});track("whatsapp_click",{origin:"form_orcamento"});const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(whatsappMessage());window.open(url,"_blank","noopener,noreferrer");});
 const menu=document.querySelector(".nav-menu"),toggle=document.querySelector(".menu-toggle");
 function closeMenu(){menu.classList.remove("open");toggle.setAttribute("aria-expanded","false")}
 toggle.addEventListener("click",()=>{const open=menu.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open))});
 menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 document.querySelector("#year").textContent=new Date().getFullYear();
+
+document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.addEventListener("click",()=>track("email_click",{origin:"rodape"})));
+document.querySelectorAll('a[href*="ridolfiweb.com.br"]').forEach(a=>a.addEventListener("click",()=>track("ridolfiweb_click",{origin:"site_gr"})));
+document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)track("faq_click",{question:(d.querySelector("summary")?.textContent||"").trim().slice(0,100)})}));
