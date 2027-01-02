@@ -37,7 +37,7 @@ function openQuote(key,button){
  closeMenu();
 }
 document.querySelectorAll("[data-quote]").forEach(b=>b.addEventListener("click",()=>{track("product_click",{product:b.dataset.quote});openQuote(b.dataset.quote,b)}));
-document.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
+dialog.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("close",()=>{previousButton?.focus();previousButton=null});
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
 form.addEventListener("input",updatePreview);
@@ -53,3 +53,23 @@ document.querySelector("#year").textContent=new Date().getFullYear();
 document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.addEventListener("click",()=>track("email_click",{origin:"rodape"})));
 document.querySelectorAll('a[href*="ridolfiweb.com.br"]').forEach(a=>a.addEventListener("click",()=>track("ridolfiweb_click",{origin:"site_gr"})));
 document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)track("faq_click",{question:(d.querySelector("summary")?.textContent||"").trim().slice(0,100)})}));
+
+// Customer tracking uses the individual link sent by GR, not the admin login.
+const trackingDialog=document.querySelector("#tracking-dialog");
+let previousTrackingTrigger=null;
+document.querySelectorAll("[data-order-track]").forEach(link=>link.addEventListener("click",event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+ track("order_tracking_help",{origin:link.dataset.orderTrack});
+ if(typeof trackingDialog.showModal!=="function"){
+  document.querySelector("#acompanhar-pedido").open=true;
+  return;
+ }
+ event.preventDefault();
+ previousTrackingTrigger=link.closest(".nav-menu")&&toggle.offsetParent!==null?toggle:link;
+ closeMenu();
+ trackingDialog.showModal();
+}));
+trackingDialog.querySelector(".tracking-close").addEventListener("click",()=>trackingDialog.close());
+trackingDialog.addEventListener("click",event=>{if(event.target===trackingDialog)trackingDialog.close()});
+trackingDialog.addEventListener("close",()=>{previousTrackingTrigger?.focus();previousTrackingTrigger=null});
+document.querySelectorAll("[data-track-support]").forEach(link=>link.addEventListener("click",()=>track("order_tracking_whatsapp_click",{origin:link.dataset.trackSupport})));
